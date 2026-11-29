@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E8ECF1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1219" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Crown Drills">
+<title>Crown Drills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root {
+  /* Layout: workbench. The board is the hero; a slim instrument column (clock, hint card, technique notes) sits to its right and drops below it on phones. */
+  --bg: #E8ECF1;
+  --surface: #F8FAFC;
+  --ink: #161D2B;
+  --muted: #586274;
+  --line: #CDD4DE;
+  --edge: #161D2B;
+  --grout: rgba(22, 29, 43, .16);
+  --mark: rgba(22, 29, 43, .55);
+  --crown: #161D2B;
+  --gold: #966512;
+  --gold-strong: #74500F;
+  --gold-soft: #F2E5C6;
+  --on-gold: #FFFDF7;
+  --bad: #C42F2A;
+  --bad-soft: rgba(196, 47, 42, .24);
+  --focus: #2F6FD6;
+  --veil: rgba(232, 236, 241, .80);
+  --shadow: 0 1px 2px rgba(22, 29, 43, .06), 0 10px 30px rgba(22, 29, 43, .10);
+  --r0: #F2B0BD; --r1: #F6BE97; --r2: #F2D98A; --r3: #CDE39A; --r4: #A6DDBD; --r5: #92D2D0;
+  --r6: #A9CBF0; --r7: #BDB9EF; --r8: #D7B5EA; --r9: #DDCBB1; --r10: #C3CCD6;
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Instrument Sans", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1219; --surface: #161B25; --ink: #E8EBF1; --muted: #9AA3B4; --line: #283041;
+    --edge: #04060A; --grout: rgba(0, 0, 0, .32); --mark: rgba(244, 240, 230, .62); --crown: #FBF6EA;
+    --gold: #E0AE52; --gold-strong: #F2C875; --gold-soft: #33280F; --on-gold: #1B1406;
+    --bad: #FF6E68; --bad-soft: rgba(255, 110, 104, .32); --focus: #7FAEFF; --veil: rgba(14, 18, 25, .80);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .35);
+    --r0: #8A4655; --r1: #A35A22; --r2: #83702A; --r3: #5C7530; --r4: #2F7352; --r5: #236766;
+    --r6: #335E8C; --r7: #4F4D8F; --r8: #6E4787; --r9: #6E665C; --r10: #4E5968;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1219; --surface: #161B25; --ink: #E8EBF1; --muted: #9AA3B4; --line: #283041;
+  --edge: #04060A; --grout: rgba(0, 0, 0, .32); --mark: rgba(244, 240, 230, .62); --crown: #FBF6EA;
+  --gold: #E0AE52; --gold-strong: #F2C875; --gold-soft: #33280F; --on-gold: #1B1406;
+  --bad: #FF6E68; --bad-soft: rgba(255, 110, 104, .32); --focus: #7FAEFF; --veil: rgba(14, 18, 25, .80);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .35);
+  --r0: #8A4655; --r1: #A35A22; --r2: #83702A; --r3: #5C7530; --r4: #2F7352; --r5: #236766;
+  --r6: #335E8C; --r7: #4F4D8F; --r8: #6E4787; --r9: #6E665C; --r10: #4E5968;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, select, input { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.app {
+  max-width: 980px; margin: 0 auto; display: grid; gap: 22px;
+  padding-block: 22px 44px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.brand { min-width: 0; }
+h1 {
+  margin: 0; display: flex; align-items: center; gap: 10px;
+  font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 5vw, 42px);
+  font-variation-settings: "opsz" 96; letter-spacing: -0.035em; line-height: 1;
+}
+h1 svg { width: .9em; height: .9em; fill: var(--gold); flex: none; }
+.meta { margin: 6px 0 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.meta b { color: var(--ink); font-weight: 600; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.field { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+select {
+  height: 38px; padding: 0 30px 0 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center / 11px;
+  color: var(--ink); font-weight: 600; font-size: 14px; appearance: none; -webkit-appearance: none; cursor: pointer;
+}
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); }
+.seg button {
+  height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--muted); font-weight: 600; font-size: 13px; cursor: pointer;
+}
+.seg button[aria-checked="true"] { background: var(--ink); color: var(--bg); }
+
+.btn {
+  height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font-weight: 600; font-size: 14px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+}
+.btn.primary { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+@media (hover: hover) {
+  .seg button:hover { color: var(--ink); }
+  .btn:hover:not(:disabled) { border-color: var(--muted); }
+  .btn.primary:hover:not(:disabled) { background: var(--gold-strong); border-color: var(--gold-strong); }
+}
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .45; cursor: default; }
+kbd {
+  font-family: var(--f-mono); font-size: 11px; font-weight: 500; padding: 1px 5px; border-radius: 5px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+}
+
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 30px; align-items: start; }
+
+.board-wrap { position: relative; width: 100%; max-width: min(600px, max(300px, calc(100vh - 140px))); justify-self: center; }
+.board {
+  display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); grid-template-rows: repeat(var(--n, 8), minmax(0, 1fr));
+  width: 100%; max-width: 100%; aspect-ratio: 1; border: 4px solid var(--edge); border-radius: 12px;
+  overflow: hidden; background: var(--edge); box-shadow: var(--shadow);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.board:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.cell { position: relative; overflow: hidden; cursor: pointer; color: var(--crown); min-width: 0; min-height: 0; }
+.cell .ic { position: absolute; inset: 0; margin: auto; display: none; pointer-events: none; }
+.ic-q { width: 62%; height: 62%; fill: currentColor; }
+.ic-x { width: 40%; height: 40%; fill: none; stroke: var(--mark); stroke-width: 2.8; stroke-linecap: round; }
+.cell.x .ic-x, .cell.ax .ic-x { display: block; }
+.cell.ax .ic-x { opacity: .45; }
+.cell.q .ic-q { display: block; animation: pop .16s ease-out; }
+.cell.q .ic-x { display: none; }
+.cell.bad { color: var(--bad); }
+.cell.bad::before {
+  content: ""; position: absolute; inset: 2px; pointer-events: none;
+  background: repeating-linear-gradient(135deg, var(--bad-soft) 0 5px, transparent 5px 10px);
+}
+.cell.hf::after {
+  content: ""; position: absolute; inset: 3px; pointer-events: none;
+  border: 2px dashed var(--ink); border-radius: 5px; opacity: .55;
+}
+.cell.htx::after, .cell.htq::after, .cell.htc::after {
+  content: ""; position: absolute; inset: 3px; pointer-events: none;
+  border: 3px solid var(--gold); border-radius: 6px; animation: pulse 1.3s ease-in-out infinite;
+}
+.cell.htc::after { border-color: var(--bad); }
+.cell.htx .ic-x { display: block; opacity: 1; stroke: var(--gold-strong); }
+.cell.htq .ic-q { display: block; opacity: .4; }
+.board:focus-visible .cell.cur { outline: 3px solid var(--focus); outline-offset: -5px; z-index: 1; }
+.board.won .cell.q .ic-q { animation: crownwave .7s cubic-bezier(.3, .7, .4, 1) both; animation-delay: var(--d, 0s); }
+
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes pulse { 50% { opacity: .35; } }
+@keyframes crownwave { 0% { transform: none; } 40% { transform: translateY(-16%) scale(1.18); } 100% { transform: none; } }
+@keyframes breathe { 50% { opacity: .35; transform: scale(.92); } }
+
+.overlay {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 14px;
+  border-radius: 12px; background: var(--veil); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  overflow: auto;
+}
+.gen { display: grid; justify-items: center; gap: 12px; text-align: center; font-family: var(--f-display); font-weight: 600; font-size: 18px; }
+.gen svg { width: 44px; height: 44px; fill: var(--gold); animation: breathe 1.1s ease-in-out infinite; }
+.win-card {
+  width: min(340px, 100%); display: grid; gap: 12px; text-align: center;
+  padding: 22px 22px 18px; border-radius: 16px; border: 1px solid var(--line);
+  background: var(--surface); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-strong); }
+.win-time { font-family: var(--f-mono); font-weight: 700; font-size: 46px; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.win-best { margin: 0; color: var(--muted); font-size: 14px; }
+.win-best.new { color: var(--gold-strong); font-weight: 600; }
+.win-techs { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 4px; text-align: left; font-size: 14px; }
+.win-techs li { display: flex; justify-content: space-between; gap: 12px; }
+.win-techs li:not(.head) span:last-child { font-family: var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.win-techs .head { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.win-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+.side, .play, .notes-wrap { display: grid; gap: 16px; min-width: 0; }
+.clock { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.time { font-family: var(--f-mono); font-weight: 700; font-size: 42px; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.best { color: var(--muted); font-size: 13px; text-align: right; line-height: 1.35; }
+.best b { color: var(--ink); font-family: var(--f-mono); font-weight: 700; }
+.actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.time.off { font-family: var(--f-body); font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--muted); line-height: 1.35; }
+.toggles { display: grid; gap: 10px; }
+.toggle { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--gold); margin: 0; cursor: pointer; }
+
+.hint-card { display: grid; gap: 6px; padding: 14px 16px; border-radius: 14px; background: var(--gold-soft); }
+.hint-tag { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--gold-strong); }
+.hint-card h3 { margin: 0; font-family: var(--f-display); font-size: 19px; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
+.hint-card p { margin: 0; }
+.hint-actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; white-space: nowrap; }
+.chip i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--edge); }
+
+.notes { border-top: 1px solid var(--line); padding-top: 12px; }
+.notes summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; font-family: var(--f-display); font-weight: 700; font-size: 16px; }
+.notes summary::-webkit-details-marker { display: none; }
+.notes summary::after { content: "+"; font-family: var(--f-mono); color: var(--muted); }
+.notes[open] summary::after { content: "–"; }
+.notes dl { margin: 10px 0 0; display: grid; gap: 10px; }
+.notes dt { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-weight: 600; }
+.notes dd { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.lvl { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.notes ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
+.notes li b { color: var(--ink); font-weight: 600; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand new" "board board" "play play" "hint hint" "setup setup" "prefs prefs" "notes notes";
+    align-items: center; gap: 14px 12px;
+    padding-block: max(12px, env(safe-area-inset-top, 0px)) max(32px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+  }
+  .top, .tools, .bench, .side { display: contents; }
+  .brand { grid-area: brand; }
+  h1 { font-size: 28px; gap: 8px; }
+  .meta { font-size: 13px; margin-top: 4px; }
+  .new-btn { grid-area: new; }
+  .board-wrap { grid-area: board; max-width: none; }
+  .board { border-width: 3px; border-radius: 10px; }
+  .overlay { border-radius: 10px; }
+  .play { grid-area: play; display: flex; align-items: center; gap: 14px; }
+  .clock { flex: none; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 86px; padding: 0; border: 0; }
+  .time { font-size: 30px; }
+  .best { text-align: left; font-size: 11.5px; }
+  .actions { flex: 1; }
+  .btn { height: 44px; padding: 0 12px; }
+  .hint-card { grid-area: hint; }
+  .controls { grid-area: setup; display: flex; flex-wrap: nowrap; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .field-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  select { height: 44px; font-size: 16px; }
+  .seg { flex: 1; min-width: 0; }
+  .seg button { flex: 1; min-width: 0; height: 36px; padding: 0 2px; font-size: 13.5px; }
+  .toggles { grid-area: prefs; gap: 2px; }
+  .toggle { min-height: 40px; font-size: 15px; }
+  .toggle input { width: 22px; height: 22px; }
+  .notes-wrap { grid-area: notes; }
+  .win-card { gap: 8px; padding: 16px; }
+  .win-time { font-size: 38px; }
+  .win-techs { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5 2.6 7.6l5.1 4.1L12 4.8l4.3 6.9 5.1-4.1L20 17.5z"/><rect x="4" y="19" width="16" height="2.2" rx="1"/></svg>Crown Drills</h1>
+      <p class="meta" id="meta">Building your first puzzle…</p>
+    </div>
+    <div class="tools">
+      <div class="controls">
+        <label class="field" for="size"><span class="field-label">Size</span> <select id="size" aria-label="Board size"></select></label>
+        <div class="seg" id="diff" role="radiogroup" aria-label="Difficulty">
+          <button type="button" role="radio" data-d="1">Easy</button>
+          <button type="button" role="radio" data-d="2">Medium</button>
+          <button type="button" role="radio" data-d="3">Hard</button>
+          <button type="button" role="radio" data-d="4">Expert</button>
+        </div>
+      </div>
+      <button type="button" class="btn primary new-btn" id="newBtn">New puzzle</button>
+    </div>
+  </header>
+
+  <main class="bench">
+    <section class="board-wrap" aria-label="Puzzle">
+      <div class="board" id="board" tabindex="0" aria-label="Puzzle board. Arrow keys move, Space cycles X and crown."></div>
+      <div class="overlay" id="genOverlay" hidden>
+        <div class="gen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5 2.6 7.6l5.1 4.1L12 4.8l4.3 6.9 5.1-4.1L20 17.5z"/><rect x="4" y="19" width="16" height="2.2" rx="1"/></svg>
+          <span id="genText">Building a puzzle</span>
+        </div>
+      </div>
+      <div class="overlay" id="winOverlay" hidden>
+        <div class="win-card" role="dialog" aria-labelledby="winTitle">
+          <p class="eyebrow" id="winTitle">Solved</p>
+          <div class="win-time" id="winTime">0:00</div>
+          <p class="win-best" id="winBest"></p>
+          <ul class="win-techs" id="winTechs"></ul>
+          <div class="win-actions">
+            <button type="button" class="btn primary" id="nextBtn">Next puzzle</button>
+            <button type="button" class="btn ghost" id="admireBtn">View board</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="play">
+        <div class="clock">
+          <div class="time" id="time" aria-label="Time">0:00</div>
+          <div class="best" id="best"></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="hintBtn">Hint</button>
+          <button type="button" class="btn" id="undoBtn">Undo</button>
+          <button type="button" class="btn" id="clearBtn">Clear</button>
+        </div>
+      </div>
+      <div class="toggles">
+        <label class="toggle" for="autoX"><input type="checkbox" id="autoX"> Auto-X around crowns</label>
+        <label class="toggle" for="showTimer"><input type="checkbox" id="showTimer"> Show timer while solving</label>
+      </div>
+
+      <div class="hint-card" id="hintCard" hidden aria-live="polite">
+        <div class="hint-tag" id="hintTag"></div>
+        <h3 id="hintTitle"></h3>
+        <p id="hintBody"></p>
+        <div class="hint-actions">
+          <button type="button" class="btn primary" id="hintApply">Apply</button>
+          <button type="button" class="btn ghost" id="hintClose">Close</button>
+        </div>
+      </div>
+
+      <div class="notes-wrap">
+      <details class="notes" id="techNotes" open>
+        <summary>Techniques</summary>
+        <dl>
+          <div><dt>Last open cell <span class="lvl">Easy</span></dt><dd>A region, row or column with one open cell left gets its crown there.</dd></div>
+          <div><dt>One-line claim <span class="lvl">Easy</span></dt><dd>A region whose open cells all sit in one row takes that row: X the row's other cells. It also works the other way, for a row whose open cells all belong to one region.</dd></div>
+          <div><dt>Blocked by every option <span class="lvl">Medium</span></dt><dd>If every open cell of a region would rule out some outside cell, that cell is out. The inside corner of a 3-cell L is the classic case.</dd></div>
+          <div><dt>Group rule <span class="lvl">Hard</span></dt><dd>Two regions that fit inside two rows own those rows, so X everything else in them. Works for columns too, and the other way round: two rows whose open cells come from only two regions.</dd></div>
+          <div><dt>Big group rule <span class="lvl">Expert</span></dt><dd>The same rule with three or more regions at once, such as 3 regions packed into 3 columns. Harder to spot, but still plain counting.</dd></div>
+        </dl>
+      </details>
+      <details class="notes">
+        <summary>How to play</summary>
+        <ul>
+          <li><b>One crown</b> in every row, column and color region.</li>
+          <li>Crowns <b>can't touch</b>, not even diagonally.</li>
+          <li>Tap once for an X, twice for a crown, a third time to clear.</li>
+          <li>Drag from an empty cell to X a run of cells. Drag from an X to erase.</li>
+          <li>Long-press a cell (or right-click on a computer) to place or remove a crown directly.</li>
+          <li>Keys: arrows move, <kbd>Space</kbd> cycles, <kbd>H</kbd> hint, <kbd>U</kbd> undo.</li>
+          <li>Best times only count solves without hints.</li>
+        </ul>
+      </details>
+      </div>
+    </aside>
+  </main>
+  <p class="sr" id="status" aria-live="polite"></p>
+</div>
+
+<script id="engine">
+// Puzzle engine: generation, uniqueness, and a step-by-step logical solver used for difficulty rating and hints.
+const EMPTY = 0, CROSS = 1, CROWN = 2;
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle(arr, rng) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function popcount(x) {
+  x = x - ((x >> 1) & 0x55555555);
+  x = (x & 0x33333333) + ((x >> 2) & 0x33333333);
+  return (((x + (x >> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
+}
+
+function bitsToList(mask) {
+  const out = [];
+  for (let b = 0; mask; b++, mask >>>= 1) if (mask & 1) out.push(b);
+  return out;
+}
+
+function neighbors4(N) {
+  const nb = [];
+  for (let i = 0; i < N * N; i++) {
+    const r = (i / N) | 0, c = i % N, list = [];
+    if (r > 0) list.push(i - N);
+    if (r < N - 1) list.push(i + N);
+    if (c > 0) list.push(i - 1);
+    if (c < N - 1) list.push(i + 1);
+    nb.push(list);
+  }
+  return nb;
+}
+
+function randomSolution(N, rng) {
+  const cols = new Array(N), used = new Array(N).fill(false);
+  const place = r => {
+    if (r === N) return true;
+    for (const c of shuffle([...Array(N).keys()], rng)) {
+      if (used[c] || (r > 0 && Math.abs(cols[r - 1] - c) < 2)) continue;
+      used[c] = true; cols[r] = c;
+      if (place(r + 1)) return true;
+      used[c] = false;
+    }
+    return false;
+  };
+  return place(0) ? cols : null;
+}
+
+function growRegions(N, sol, rng, nb) {
+  const M = N * N, region = new Array(M).fill(-1);
+  const skew = 0.6 + rng() * 1.6;
+  const weight = Array.from({ length: N }, () => 0.15 + Math.pow(rng(), skew));
+  for (let r = 0; r < N; r++) region[r * N + sol[r]] = r;
+  const pairs = [];
+  for (let left = M - N; left > 0; left--) {
+    pairs.length = 0;
+    let total = 0;
+    for (let i = 0; i < M; i++) {
+      if (region[i] !== -1) continue;
+      for (const j of nb[i]) {
+        const g = region[j];
+        if (g !== -1) { pairs.push(i, g); total += weight[g]; }
+      }
+    }
+    let x = rng() * total, k = 0;
+    for (; k < pairs.length - 2; k += 2) { x -= weight[pairs[k + 1]]; if (x <= 0) break; }
+    region[pairs[k]] = pairs[k + 1];
+  }
+  return region;
+}
+
+function solveCount(N, region, limit, skip) {
+  const cols = new Array(N);
+  let count = 0, found = null;
+  const go = (r, colMask, regMask) => {
+    if (r === N) {
+      if (skip && cols.every((c, i) => c === skip[i])) return false;
+      count++;
+      if (!found) found = cols.slice();
+      return count >= limit;
+    }
+    const prev = r ? cols[r - 1] : -9;
+    for (let c = 0; c < N; c++) {
+      if ((colMask >> c) & 1 || (c >= prev - 1 && c <= prev + 1)) continue;
+      const g = region[r * N + c];
+      if ((regMask >> g) & 1) continue;
+      cols[r] = c;
+      if (go(r + 1, colMask | (1 << c), regMask | (1 << g))) return true;
+    }
+    return false;
+  };
+  go(0, 0, 0);
+  return { count, found };
+}
+
+function connectedWithout(N, region, cell, nb) {
+  const g = region[cell], cells = [];
+  for (let i = 0; i < N * N; i++) if (region[i] === g && i !== cell) cells.push(i);
+  if (!cells.length) return false;
+  const seen = new Set([cells[0]]), stack = [cells[0]];
+  while (stack.length) {
+    const i = stack.pop();
+    for (const j of nb[i]) {
+      if (j !== cell && region[j] === g && !seen.has(j)) { seen.add(j); stack.push(j); }
+    }
+  }
+  return seen.size === cells.length;
+}
+
+function buildPuzzle(N, seed) {
+  const rng = mulberry32(seed), nb = neighbors4(N);
+  const sol = randomSolution(N, rng);
+  if (!sol) return null;
+  const region = growRegions(N, sol, rng, nb);
+  for (let iter = 0; iter < N * 15; iter++) {
+    const alt = solveCount(N, region, 1, sol).found;
+    if (!alt) {
+      const colors = shuffle([...Array(11).keys()], rng).slice(0, N);
+      return { N, region, sol, colors, seed };
+    }
+    let moved = false;
+    for (const r of shuffle([...Array(N).keys()].filter(r => alt[r] !== sol[r]), rng)) {
+      const cell = r * N + alt[r], from = region[cell];
+      const targets = shuffle([...new Set(nb[cell].map(j => region[j]))].filter(g => g !== from), rng);
+      if (!targets.length || !connectedWithout(N, region, cell, nb)) continue;
+      region[cell] = targets[0];
+      moved = true;
+      break;
+    }
+    if (!moved) return null;
+  }
+  return null;
+}
+
+function makeCtx(p) {
+  const { N, region } = p, M = N * N;
+  const rowOf = new Int8Array(M), colOf = new Int8Array(M);
+  for (let i = 0; i < M; i++) { rowOf[i] = (i / N) | 0; colOf[i] = i % N; }
+  const conflict = new Uint8Array(M * M);
+  for (let a = 0; a < M; a++) {
+    for (let b = 0; b < M; b++) {
+      if (a === b) continue;
+      const dr = Math.abs(rowOf[a] - rowOf[b]), dc = Math.abs(colOf[a] - colOf[b]);
+      if (dr === 0 || dc === 0 || region[a] === region[b] || (dr <= 1 && dc <= 1)) conflict[a * M + b] = 1;
+    }
+  }
+  const regionCells = Array.from({ length: N }, () => []);
+  for (let i = 0; i < M; i++) regionCells[region[i]].push(i);
+  const units = [];
+  for (let g = 0; g < N; g++) units.push({ kind: 'region', id: g, cells: regionCells[g] });
+  for (let r = 0; r < N; r++) units.push({ kind: 'row', id: r, cells: Array.from({ length: N }, (_, c) => r * N + c) });
+  for (let c = 0; c < N; c++) units.push({ kind: 'col', id: c, cells: Array.from({ length: N }, (_, r) => r * N + c) });
+  return { N, M, region, sol: p.sol, colors: p.colors, rowOf, colOf, conflict, regionCells, units };
+}
+
+function scan(ctx, st) {
+  return ctx.units.map(u => {
+    let q = false;
+    const c = [];
+    for (const i of u.cells) {
+      if (st[i] === CROWN) q = true;
+      else if (st[i] === EMPTY) c.push(i);
+    }
+    return { u, q, c };
+  });
+}
+
+function placeCrown(ctx, st, cell) {
+  const { M, conflict } = ctx, base = cell * M;
+  st[cell] = CROWN;
+  for (let x = 0; x < M; x++) if (st[x] === EMPTY && conflict[base + x]) st[x] = CROSS;
+}
+
+function applyStep(ctx, st, step) {
+  if (step.place != null) placeCrown(ctx, st, step.place);
+  if (step.xs) for (const i of step.xs) if (st[i] === EMPTY) st[i] = CROSS;
+}
+
+function tSingle(ctx, st, info) {
+  for (const it of info) {
+    if (!it.q && it.c.length === 1) return { tech: 'single', tier: 1, unit: it.u, place: it.c[0], focus: it.u.cells };
+  }
+  return null;
+}
+
+function tLine(ctx, st, info) {
+  const { N, rowOf, colOf, region, units, regionCells } = ctx;
+  for (let g = 0; g < N; g++) {
+    const it = info[g];
+    if (it.q || !it.c.length) continue;
+    for (const kind of ['row', 'col']) {
+      const of = kind === 'row' ? rowOf : colOf, line = of[it.c[0]];
+      if (!it.c.every(i => of[i] === line)) continue;
+      const xs = units[(kind === 'row' ? N : 2 * N) + line].cells.filter(i => st[i] === EMPTY && region[i] !== g);
+      if (xs.length) return { tech: 'line', tier: 1, sub: 'regionInLine', region: g, kind, line, xs, focus: it.c };
+    }
+  }
+  for (const kind of ['row', 'col']) {
+    const of = kind === 'row' ? rowOf : colOf, base = kind === 'row' ? N : 2 * N;
+    for (let l = 0; l < N; l++) {
+      const it = info[base + l];
+      if (it.q || !it.c.length) continue;
+      const g = region[it.c[0]];
+      if (!it.c.every(i => region[i] === g)) continue;
+      const xs = regionCells[g].filter(i => st[i] === EMPTY && of[i] !== l);
+      if (xs.length) return { tech: 'line', tier: 1, sub: 'lineInRegion', region: g, kind, line: l, xs, focus: it.c };
+    }
+  }
+  return null;
+}
+
+function tBlocks(ctx, st, info) {
+  const { M, conflict } = ctx;
+  const order = info.filter(it => !it.q && it.c.length >= 2).sort((a, b) => a.c.length - b.c.length);
+  const inUnit = new Uint8Array(M);
+  for (const it of order) {
+    for (const i of it.u.cells) inUnit[i] = 1;
+    const xs = [];
+    for (let x = 0; x < M; x++) {
+      if (st[x] !== EMPTY || inUnit[x]) continue;
+      let all = true;
+      for (const a of it.c) if (!conflict[a * M + x]) { all = false; break; }
+      if (all) xs.push(x);
+    }
+    for (const i of it.u.cells) inUnit[i] = 0;
+    if (xs.length) return { tech: 'blocks', tier: 2, unit: it.u, xs, focus: it.c };
+  }
+  return null;
+}
+
+function tGroup(ctx, st, info) {
+  const { N, region, rowOf, colOf, regionCells, units } = ctx;
+  let best = null;
+  const consider = step => {
+    if (!step.xs.length || (best && step.k >= best.k)) return;
+    best = { ...step, tech: step.k >= 3 ? 'bigGroup' : 'group', tier: step.k >= 3 ? 4 : 3 };
+  };
+  const openRegions = [];
+  for (let g = 0; g < N; g++) if (!info[g].q) openRegions.push(g);
+  for (const kind of ['row', 'col']) {
+    const of = kind === 'row' ? rowOf : colOf, base = kind === 'row' ? N : 2 * N;
+
+    const n = openRegions.length;
+    const lineMasks = openRegions.map(g => info[g].c.reduce((m, i) => m | (1 << of[i]), 0));
+    for (let s = 1; s < (1 << n) - 1; s++) {
+      const k = popcount(s);
+      if (k < 2 || (best && k >= best.k)) continue;
+      let lines = 0;
+      for (let j = 0; j < n; j++) if ((s >> j) & 1) lines |= lineMasks[j];
+      if (popcount(lines) !== k) continue;
+      let regMask = 0;
+      const regs = [];
+      for (let j = 0; j < n; j++) if ((s >> j) & 1) { regMask |= 1 << openRegions[j]; regs.push(openRegions[j]); }
+      const lineList = bitsToList(lines), xs = [];
+      for (const l of lineList) for (const i of units[base + l].cells) if (st[i] === EMPTY && !((regMask >> region[i]) & 1)) xs.push(i);
+      consider({ sub: 'regionsInLines', kind, k, regions: regs, lines: lineList, xs, focus: regs.flatMap(g => info[g].c) });
+    }
+
+    const openLines = [];
+    for (let l = 0; l < N; l++) if (!info[base + l].q) openLines.push(l);
+    const m = openLines.length;
+    const regMasks = openLines.map(l => info[base + l].c.reduce((acc, i) => acc | (1 << region[i]), 0));
+    for (let s = 1; s < (1 << m) - 1; s++) {
+      const k = popcount(s);
+      if (k < 2 || (best && k >= best.k)) continue;
+      let regs = 0;
+      for (let j = 0; j < m; j++) if ((s >> j) & 1) regs |= regMasks[j];
+      if (popcount(regs) !== k) continue;
+      let lineMask = 0;
+      const lines = [];
+      for (let j = 0; j < m; j++) if ((s >> j) & 1) { lineMask |= 1 << openLines[j]; lines.push(openLines[j]); }
+      const regList = bitsToList(regs), xs = [];
+      for (const g of regList) for (const i of regionCells[g]) if (st[i] === EMPTY && !((lineMask >> of[i]) & 1)) xs.push(i);
+      consider({ sub: 'linesInRegions', kind, k, lines, regions: regList, xs, focus: lines.flatMap(l => info[base + l].c) });
+    }
+  }
+  return best;
+}
+
+const TECHNIQUES = [[1, tSingle], [1, tLine], [2, tBlocks], [3, tGroup]];
+
+function findStep(ctx, st, maxTier = 4) {
+  const info = scan(ctx, st);
+  for (const [tier, fn] of TECHNIQUES) {
+    if (tier > maxTier) break;
+    const step = fn(ctx, st, info);
+    if (step) return step.tier <= maxTier ? step : null;
+  }
+  return null;
+}
+
+function isComplete(ctx, st) {
+  let crowns = 0;
+  for (let i = 0; i < ctx.M; i++) if (st[i] === CROWN) crowns++;
+  return crowns === ctx.N;
+}
+
+function rate(ctx, maxTier = 4) {
+  const st = new Uint8Array(ctx.M);
+  const counts = { single: 0, line: 0, blocks: 0, group: 0, bigGroup: 0 };
+  let tier = 0;
+  for (let guard = 0; guard < ctx.M * 4; guard++) {
+    if (isComplete(ctx, st)) return { solved: true, tier, counts };
+    const step = findStep(ctx, st, maxTier);
+    if (!step) break;
+    tier = Math.max(tier, step.tier);
+    counts[step.tech]++;
+    applyStep(ctx, st, step);
+  }
+  return { solved: false, tier: maxTier + 1, counts };
+}
+</script>
+
+<script>
+(() => {
+  const NAMES = ['Rose', 'Peach', 'Butter', 'Lime', 'Mint', 'Teal', 'Sky', 'Periwinkle', 'Lilac', 'Sand', 'Silver'];
+  const DIFF = { 1: 'Easy', 2: 'Medium', 3: 'Hard', 4: 'Expert' };
+  const TECH_LABEL = { single: 'Last open cell', line: 'One-line claim', blocks: 'Blocked by every option', group: 'Group rule', bigGroup: 'Big group rule' };
+  const STORE_KEY = 'crown-drills:v1';
+  const GEN_BUDGET_MS = 3500;
+  const LONG_PRESS_MS = 350;
+  const phoneLayout = matchMedia('(max-width: 760px)');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const scrollBehavior = () => (reduceMotion.matches ? 'auto' : 'smooth');
+  const CROWN_SVG = '<svg class="ic ic-q" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5 2.6 7.6l5.1 4.1L12 4.8l4.3 6.9 5.1-4.1L20 17.5z"/><circle cx="2.6" cy="7.2" r="1.5"/><circle cx="12" cy="4.4" r="1.5"/><circle cx="21.4" cy="7.2" r="1.5"/><rect x="4" y="19" width="16" height="2.2" rx="1"/></svg>';
+  const X_SVG = '<svg class="ic ic-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+  const $ = id => document.getElementById(id);
+  const els = {
+    board: $('board'), size: $('size'), diff: $('diff'), newBtn: $('newBtn'), meta: $('meta'),
+    time: $('time'), best: $('best'), hintBtn: $('hintBtn'), undoBtn: $('undoBtn'), clearBtn: $('clearBtn'),
+    autoX: $('autoX'), showTimer: $('showTimer'), hintCard: $('hintCard'), hintTag: $('hintTag'), hintTitle: $('hintTitle'), hintBody: $('hintBody'),
+    hintApply: $('hintApply'), hintClose: $('hintClose'), gen: $('genOverlay'), genText: $('genText'),
+    win: $('winOverlay'), winTime: $('winTime'), winBest: $('winBest'), winTechs: $('winTechs'),
+    nextBtn: $('nextBtn'), admireBtn: $('admireBtn'), status: $('status'),
+  };
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const store = (() => { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; } })();
+  store.prefs = store.prefs || {};
+  store.stats = store.stats || {};
+  const saveStore = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} };
+
+  const S = {
+    size: clamp(+store.prefs.size || 8, 8, 11),
+    diff: clamp(+store.prefs.diff || 2, 1, 4),
+    autoX: store.prefs.autoX !== false,
+    showTimer: store.prefs.showTimer !== false,
+    puzzle: null, ctx: null, rating: null, requested: 2,
+    user: null, history: [], cells: [], attacked: null,
+    elapsed: 0, runningSince: null, solved: false, hints: 0, hint: null,
+    generating: false, genToken: 0, cursor: 0,
+  };
+
+  const tierOf = rating => clamp(rating.tier, 1, 4);
+  const statsKey = () => `${S.puzzle.N}-${tierOf(S.rating)}`;
+
+  function fmt(ms) {
+    const s = Math.floor(ms / 1000), m = Math.floor(s / 60);
+    return `${m}:${String(s % 60).padStart(2, '0')}`;
+  }
+  function elapsedMs() { return S.elapsed + (S.runningSince != null ? performance.now() - S.runningSince : 0); }
+  function startClock() { if (S.runningSince == null && S.puzzle && !S.solved && !S.generating && !document.hidden) S.runningSince = performance.now(); }
+  function stopClock() { if (S.runningSince != null) { S.elapsed += performance.now() - S.runningSince; S.runningSince = null; } }
+  function tick() {
+    const visible = S.showTimer || S.solved;
+    els.time.classList.toggle('off', !visible);
+    els.time.textContent = visible ? fmt(elapsedMs()) : 'Timer hidden';
+  }
+  setInterval(tick, 250);
+  document.addEventListener('visibilitychange', () => (document.hidden ? stopClock() : startClock()));
+
+  function regionChip(g) {
+    const p = S.puzzle.colors[g];
+    return `<span class="chip"><i style="background:var(--r${p})"></i>${NAMES[p]}</span>`;
+  }
+  function unitName(u) {
+    if (u.kind === 'region') return `the ${regionChip(u.id)} region`;
+    return `${u.kind === 'row' ? 'row' : 'column'} ${u.id + 1}`;
+  }
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const joinAnd = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+  const lineWord = k => (k === 'row' ? 'row' : 'column');
+
+  async function generatePuzzle(N, target, cancelled) {
+    let best = null;
+    const t0 = performance.now();
+    for (let attempt = 0; attempt < 4000; attempt++) {
+      if (attempt % 4 === 3) {
+        await new Promise(r => setTimeout(r, 0));
+        if (cancelled()) return null;
+      }
+      const p = buildPuzzle(N, (Math.random() * 4294967296) >>> 0);
+      if (!p) continue;
+      const rating = rate(makeCtx(p));
+      if (!rating.solved) continue;
+      const d = Math.abs(rating.tier - target);
+      if (!best || d < best.d) best = { p, rating, d };
+      if (best.d === 0 || performance.now() - t0 > GEN_BUDGET_MS) break;
+    }
+    return best && { p: best.p, rating: best.rating };
+  }
+
+  async function newPuzzle() {
+    if (els.board.getBoundingClientRect().top < 0) window.scrollTo({ top: 0, behavior: scrollBehavior() });
+    const token = ++S.genToken;
+    const N = S.size, target = S.diff;
+    S.generating = true;
+    stopClock();
+    hideHint();
+    els.win.hidden = true;
+    els.genText.textContent = `Building a ${N}×${N} ${DIFF[target]} puzzle`;
+    els.gen.hidden = false;
+    const res = await generatePuzzle(N, target, () => token !== S.genToken);
+    if (token !== S.genToken || !res) return;
+    loadPuzzle(res.p, res.rating, target);
+  }
+
+  function loadPuzzle(p, rating, requested) {
+    S.puzzle = p;
+    S.ctx = makeCtx(p);
+    S.rating = rating;
+    S.requested = requested;
+    S.user = new Uint8Array(p.N * p.N);
+    S.history = [];
+    S.elapsed = 0;
+    S.runningSince = null;
+    S.solved = false;
+    S.hints = 0;
+    S.hint = null;
+    S.cursor = 0;
+    S.generating = false;
+    buildBoard();
+    render();
+    updateMeta();
+    updateBest();
+    els.gen.hidden = true;
+    els.win.hidden = true;
+    hideHint();
+    startClock();
+    els.status.textContent = `New ${p.N} by ${p.N} ${DIFF[tierOf(rating)]} puzzle.`;
+  }
+
+  function updateMeta() {
+    const got = tierOf(S.rating), N = S.puzzle.N;
+    let text = `<b>${N}×${N}</b> · ${DIFF[got]}`;
+    if (got !== S.requested) text += ` · the closest to ${DIFF[S.requested]} found for this size`;
+    els.meta.innerHTML = text;
+  }
+
+  function updateBest() {
+    const st = store.stats[statsKey()];
+    const label = `${S.puzzle.N}×${S.puzzle.N} ${DIFF[tierOf(S.rating)]}`;
+    if (!st || !st.solved) { els.best.innerHTML = `First ${label}<br>solve sets your best`; return; }
+    const best = st.best != null ? `Best <b>${fmt(st.best)}</b>` : 'No hint-free solve yet';
+    els.best.innerHTML = `${best}<br>${st.solved} solved at ${label}`;
+  }
+
+  function buildBoard() {
+    const { N, region, colors } = S.puzzle;
+    els.board.style.setProperty('--n', N);
+    els.board.classList.remove('won');
+    els.board.textContent = '';
+    const frag = document.createDocumentFragment();
+    const T = 'var(--edge)', G = 'var(--grout)';
+    S.cells = [];
+    for (let i = 0; i < N * N; i++) {
+      const r = (i / N) | 0, c = i % N, g = region[i];
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.i = i;
+      cell.style.background = `var(--r${colors[g]})`;
+      const sh = [];
+      if (r > 0 && region[i - N] !== g) sh.push(`inset 0 2px 0 ${T}`);
+      if (c > 0 && region[i - 1] !== g) sh.push(`inset 2px 0 0 ${T}`);
+      if (c < N - 1) sh.push(region[i + 1] !== g ? `inset -2px 0 0 ${T}` : `inset -1px 0 0 ${G}`);
+      if (r < N - 1) sh.push(region[i + N] !== g ? `inset 0 -2px 0 ${T}` : `inset 0 -1px 0 ${G}`);
+      cell.style.boxShadow = sh.join(', ');
+      cell.innerHTML = X_SVG + CROWN_SVG;
+      frag.appendChild(cell);
+      S.cells.push(cell);
+    }
+    els.board.appendChild(frag);
+  }
+
+  function render() {
+    if (!S.puzzle) return;
+    const { M, conflict } = S.ctx, u = S.user;
+    const crowns = [];
+    for (let i = 0; i < M; i++) if (u[i] === CROWN) crowns.push(i);
+    const attacked = new Uint8Array(M), bad = new Uint8Array(M);
+    for (const a of crowns) for (let x = 0; x < M; x++) if (conflict[a * M + x]) attacked[x] = 1;
+    for (let i = 0; i < crowns.length; i++) {
+      for (let j = i + 1; j < crowns.length; j++) {
+        if (conflict[crowns[i] * M + crowns[j]]) { bad[crowns[i]] = 1; bad[crowns[j]] = 1; }
+      }
+    }
+    S.attacked = attacked;
+    const h = S.hint, focus = new Set(h ? h.focus : []), tx = new Set(h ? h.xs : []);
+    for (let i = 0; i < M; i++) {
+      const cl = S.cells[i].classList, s = u[i];
+      cl.toggle('q', s === CROWN);
+      cl.toggle('x', s === CROSS);
+      cl.toggle('ax', s === EMPTY && S.autoX && attacked[i] === 1);
+      cl.toggle('bad', bad[i] === 1);
+      cl.toggle('hf', focus.has(i));
+      cl.toggle('htx', tx.has(i));
+      cl.toggle('htq', !!h && h.place === i);
+      cl.toggle('htc', !!h && h.clear === i);
+      cl.toggle('cur', S.cursor === i);
+    }
+    els.undoBtn.disabled = !S.history.length || S.solved;
+    els.clearBtn.disabled = S.solved || !crowns.length && !u.some(v => v === CROSS);
+    els.hintBtn.disabled = S.solved;
+    els.hintBtn.textContent = S.hints ? `Hint · ${S.hints}` : 'Hint';
+  }
+
+  const isAuto = i => S.autoX && S.attacked && S.attacked[i] === 1;
+  const sameBoard = (a, b) => a.every((v, i) => v === b[i]);
+
+  function commit(before) {
+    if (sameBoard(before, S.user)) { render(); return; }
+    S.history.push(before);
+    if (S.history.length > 400) S.history.shift();
+    hideHint();
+    render();
+    checkWin();
+  }
+
+  function checkWin() {
+    const { N, M, conflict } = S.ctx;
+    const crowns = [];
+    for (let i = 0; i < M; i++) if (S.user[i] === CROWN) crowns.push(i);
+    if (crowns.length !== N) return;
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) if (conflict[crowns[i] * M + crowns[j]]) return;
+    S.solved = true;
+    stopClock();
+    const ms = Math.round(S.elapsed);
+    const st = store.stats[statsKey()] || (store.stats[statsKey()] = { solved: 0, best: null });
+    const prevBest = st.best;
+    st.solved++;
+    const isBest = S.hints === 0 && (prevBest == null || ms < prevBest);
+    if (isBest) st.best = ms;
+    saveStore();
+    render();
+    tick();
+    updateBest();
+    showWin(ms, isBest, prevBest);
+  }
+
+  function showWin(ms, isBest, prevBest) {
+    const label = `${S.puzzle.N}×${S.puzzle.N} ${DIFF[tierOf(S.rating)]}`;
+    els.winTime.textContent = fmt(ms);
+    els.winBest.classList.toggle('new', isBest);
+    if (isBest) els.winBest.textContent = prevBest == null ? `First best time for ${label}` : `New best for ${label}, down from ${fmt(prevBest)}`;
+    else if (S.hints) els.winBest.textContent = `Solved with ${S.hints} hint${S.hints > 1 ? 's' : ''}, so it doesn't count toward your best.`;
+    else els.winBest.textContent = `Your best at ${label} is ${fmt(prevBest)}`;
+    const rows = Object.entries(S.rating.counts).filter(([, n]) => n > 0)
+      .map(([k, n]) => `<li><span>${TECH_LABEL[k]}</span><span>×${n}</span></li>`).join('');
+    els.winTechs.innerHTML = `<li class="head"><span>What it took</span></li>${rows}`;
+    S.cells.forEach((cell, i) => cell.style.setProperty('--d', `${((i / S.puzzle.N) | 0) * 0.07}s`));
+    els.board.classList.add('won');
+    els.win.hidden = false;
+    els.status.textContent = `Solved in ${fmt(ms)}.`;
+    els.nextBtn.focus({ preventScroll: true });
+  }
+
+  function computeHint() {
+    const { N, M, sol, conflict } = S.ctx, u = S.user;
+    for (let i = 0; i < M; i++) {
+      const isSol = sol[(i / N) | 0] === i % N;
+      if (u[i] === CROWN && !isSol) return { kind: 'mistakeCrown', clear: i, focus: [], xs: [] };
+      if (u[i] === CROSS && isSol) return { kind: 'mistakeX', clear: i, focus: [], xs: [] };
+    }
+    const st = new Uint8Array(M);
+    for (let i = 0; i < M; i++) if (u[i] === CROSS) st[i] = CROSS;
+    for (let i = 0; i < M; i++) if (u[i] === CROWN) placeCrown(S.ctx, st, i);
+    if (!S.autoX) {
+      for (let i = 0; i < M; i++) {
+        if (u[i] !== CROWN) continue;
+        const xs = [];
+        for (let x = 0; x < M; x++) if (u[x] === EMPTY && conflict[i * M + x]) xs.push(x);
+        if (xs.length) return { kind: 'cleanup', focus: [i], xs };
+      }
+    }
+    const step = findStep(S.ctx, st, 4);
+    if (step) return { kind: step.tech, step, focus: step.focus || [], xs: step.xs || [], place: step.place };
+    for (let r = 0; r < N; r++) {
+      const i = r * N + sol[r];
+      if (u[i] !== CROWN) return { kind: 'reveal', place: i, focus: [], xs: [] };
+    }
+    return null;
+  }
+
+  function describe(h) {
+    const s = h.step, n = h.xs.length;
+    const markX = `Mark ${n} X${n === 1 ? '' : "'s"}`;
+    switch (h.kind) {
+      case 'mistakeCrown':
+        return ['Check', 'This crown is wrong', "It doesn't fit the solution. Take it off and look again.", 'Remove crown'];
+      case 'mistakeX':
+        return ['Check', 'This X hides a crown', 'The solution needs a crown on this cell. Clear the X and look again.', 'Clear X'];
+      case 'cleanup':
+        return ['Tidy up', 'Clear around your crown', 'A crown rules out the rest of its row, column and region, plus the 8 cells touching it.', markX];
+      case 'reveal':
+        return ['Reveal', "Here's one crown", 'None of the techniques applies from here, so this is one cell from the solution.', 'Place crown'];
+      case 'single':
+        return ['Easy · Last open cell', 'Only one place left', `${cap(unitName(s.unit))} has one open cell, so its crown goes there.`, 'Place crown'];
+      case 'line': {
+        const w = lineWord(s.kind), R = regionChip(s.region);
+        if (s.sub === 'regionInLine') {
+          return ['Easy · One-line claim', `Region stuck in one ${w}`, `Every open cell of ${R} is in ${w} ${s.line + 1}. Its crown will take that ${w}, so the other cells in it are out.`, markX];
+        }
+        return ['Easy · One-line claim', `${cap(w)} owned by one region`, `Every open cell in ${w} ${s.line + 1} belongs to ${R}. That ${w}'s crown has to come from ${R}, so the rest of the region is out.`, markX];
+      }
+      case 'blocks':
+        return ['Medium · Blocked by every option', 'Ruled out from every side', `Wherever the crown of ${unitName(s.unit)} goes, it touches the gold cells or shares a row, column or region with them. They're out.`, markX];
+      case 'group':
+      case 'bigGroup': {
+        const tag = h.kind === 'bigGroup' ? 'Expert · Big group rule' : 'Hard · Group rule';
+        const w = lineWord(s.kind), lines = `${w}s ${joinAnd(s.lines.map(l => l + 1))}`, regs = joinAnd(s.regions.map(regionChip));
+        if (s.sub === 'regionsInLines') {
+          return [tag, `${s.k} regions, ${s.k} ${w}s`, `${regs} fit entirely inside ${lines}. Those ${s.k} regions need ${s.k} crowns, which fill all ${s.k} ${w}s, so no other region can use them.`, markX];
+        }
+        return [tag, `${s.k} ${w}s, ${s.k} regions`, `The open cells in ${lines} all belong to ${regs}. Those ${w}s need ${s.k} crowns and only these regions can supply them, so the rest of these regions is out.`, markX];
+      }
+    }
+    return ['Hint', '', '', 'Apply'];
+  }
+
+  function requestHint() {
+    if (!S.puzzle || S.solved || S.generating || S.hint) return;
+    const h = computeHint();
+    if (!h) return;
+    S.hint = h;
+    S.hints++;
+    const [tag, title, body, apply] = describe(h);
+    els.hintTag.textContent = tag;
+    els.hintTitle.textContent = title;
+    els.hintBody.innerHTML = body;
+    els.hintApply.textContent = apply;
+    els.hintCard.hidden = false;
+    render();
+    els.hintCard.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+  }
+
+  function applyHint() {
+    const h = S.hint;
+    if (!h) return;
+    const before = S.user.slice();
+    if (h.clear != null) S.user[h.clear] = EMPTY;
+    if (h.place != null) S.user[h.place] = CROWN;
+    for (const x of h.xs) if (S.user[x] === EMPTY) S.user[x] = CROSS;
+    hideHint();
+    commit(before);
+  }
+
+  function hideHint() {
+    S.hint = null;
+    els.hintCard.hidden = true;
+  }
+
+  function undo() {
+    if (!S.history.length || S.solved || S.generating) return;
+    S.user = S.history.pop();
+    hideHint();
+    render();
+  }
+
+  function clearBoard() {
+    if (!S.puzzle || S.solved || S.generating) return;
+    const before = S.user.slice();
+    S.user.fill(EMPTY);
+    commit(before);
+  }
+
+  function cellAt(x, y) {
+    const el = document.elementFromPoint(x, y);
+    const cell = el && el.closest ? el.closest('.cell') : null;
+    return cell && els.board.contains(cell) ? +cell.dataset.i : -1;
+  }
+
+  let drag = null;
+  els.board.addEventListener('contextmenu', e => e.preventDefault());
+  els.board.addEventListener('pointerdown', e => {
+    if (!S.puzzle || S.solved || S.generating) return;
+    const i = cellAt(e.clientX, e.clientY);
+    if (i < 0) return;
+    e.preventDefault();
+    S.cursor = i;
+    if (e.button === 2) {
+      const before = S.user.slice();
+      S.user[i] = S.user[i] === CROWN ? EMPTY : CROWN;
+      commit(before);
+      return;
+    }
+    if (e.button !== 0) return;
+    try { els.board.setPointerCapture(e.pointerId); } catch {}
+    const d = { id: e.pointerId, start: i, startState: S.user[i], last: i, mode: null, before: S.user.slice(), timer: 0 };
+    drag = d;
+    if (e.pointerType !== 'mouse') {
+      d.timer = setTimeout(() => {
+        if (drag !== d || d.mode) return;
+        d.mode = 'press';
+        S.user[d.start] = d.startState === CROWN ? EMPTY : CROWN;
+        render();
+      }, LONG_PRESS_MS);
+    }
+  });
+  els.board.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const i = cellAt(e.clientX, e.clientY);
+    if (i < 0 || i === drag.last) return;
+    drag.last = i;
+    if (!drag.mode) {
+      if (drag.startState === EMPTY) { drag.mode = 'paint'; if (!isAuto(drag.start)) S.user[drag.start] = CROSS; }
+      else if (drag.startState === CROSS) { drag.mode = 'erase'; S.user[drag.start] = EMPTY; }
+      else drag.mode = 'none';
+    }
+    if (drag.mode === 'paint' && S.user[i] === EMPTY && !isAuto(i)) S.user[i] = CROSS;
+    else if (drag.mode === 'erase' && S.user[i] === CROSS) S.user[i] = EMPTY;
+    render();
+  });
+  const endDrag = (e, cancelled) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    clearTimeout(d.timer);
+    if (!d.mode && !cancelled) S.user[d.start] = (d.startState + 1) % 3;
+    commit(d.before);
+  };
+  els.board.addEventListener('pointerup', e => endDrag(e, false));
+  els.board.addEventListener('pointercancel', e => endDrag(e, true));
+
+  els.board.addEventListener('keydown', e => {
+    if (!S.puzzle || S.generating) return;
+    const N = S.puzzle.N, moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    if (moves[e.key]) {
+      e.preventDefault();
+      const r = clamp(((S.cursor / N) | 0) + moves[e.key][0], 0, N - 1);
+      const c = clamp((S.cursor % N) + moves[e.key][1], 0, N - 1);
+      S.cursor = r * N + c;
+      render();
+      return;
+    }
+    if (S.solved) return;
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      const before = S.user.slice();
+      S.user[S.cursor] = (S.user[S.cursor] + 1) % 3;
+      commit(before);
+    } else if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.preventDefault();
+      const before = S.user.slice();
+      S.user[S.cursor] = EMPTY;
+      commit(before);
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('select, input, textarea')) return;
+    const k = e.key.toLowerCase();
+    if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); undo(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (k === 'h') requestHint();
+    else if (k === 'u') undo();
+  });
+
+  els.size.addEventListener('change', () => {
+    S.size = clamp(+els.size.value, 8, 11);
+    store.prefs.size = S.size;
+    saveStore();
+    newPuzzle();
+  });
+  els.diff.addEventListener('click', e => {
+    const b = e.target.closest('button[data-d]');
+    if (!b) return;
+    S.diff = +b.dataset.d;
+    store.prefs.diff = S.diff;
+    saveStore();
+    syncDiff();
+    newPuzzle();
+  });
+  els.autoX.addEventListener('change', () => {
+    S.autoX = els.autoX.checked;
+    store.prefs.autoX = S.autoX;
+    saveStore();
+    hideHint();
+    render();
+  });
+  els.showTimer.addEventListener('change', () => {
+    S.showTimer = els.showTimer.checked;
+    store.prefs.showTimer = S.showTimer;
+    saveStore();
+    tick();
+  });
+  els.newBtn.addEventListener('click', newPuzzle);
+  els.nextBtn.addEventListener('click', newPuzzle);
+  els.admireBtn.addEventListener('click', () => { els.win.hidden = true; });
+  els.hintBtn.addEventListener('click', requestHint);
+  els.hintApply.addEventListener('click', applyHint);
+  els.hintClose.addEventListener('click', () => { hideHint(); render(); });
+  els.undoBtn.addEventListener('click', undo);
+  els.clearBtn.addEventListener('click', clearBoard);
+
+  function syncDiff() {
+    for (const b of els.diff.querySelectorAll('button')) b.setAttribute('aria-checked', String(+b.dataset.d === S.diff));
+  }
+
+  for (let n = 8; n <= 11; n++) {
+    const o = document.createElement('option');
+    o.value = n;
+    o.textContent = `${n}×${n}`;
+    els.size.appendChild(o);
+  }
+  els.size.value = S.size;
+  els.autoX.checked = S.autoX;
+  els.showTimer.checked = S.showTimer;
+  if (phoneLayout.matches) $('techNotes').open = false;
+  syncDiff();
+  tick();
+
+  newPuzzle();
+})();
+</script>
+</body>
+</html>
